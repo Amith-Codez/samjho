@@ -9,7 +9,7 @@ A lab report is a page of numbers, units and abbreviations, and the person it be
 
 Upload a PDF or photo, paste the text, or type the values. You **check every value** we read. Then **code** compares each result with the range **printed on your own report** (never a generic "normal"), a **reviewed glossary** explains 49 common tests, AI explains only the rest, and a **Safety Guard** removes any AI sentence that diagnoses, prescribes, recommends treatment, dismisses a result or alarms. You leave with a **summary table**, neutral **questions for your doctor**, and the same page in **Hindi or Telugu**, written as fixed, tested text rather than live machine translation.
 
-**Live app:** https://samjho-report.vercel.app · **Stack:** Python 3.12, FastAPI, Pydantic v2, pypdf, Gemini (google-genai, reads photos) with Groq as text backup, vanilla JS modules, Vercel
+**Live app:** https://samjho-report-smoky.vercel.app · **Stack:** Python 3.12, FastAPI, Pydantic v2, pypdf, Gemini (google-genai, reads photos) with Groq as text backup, vanilla JS modules, Vercel
 
 | Your results, explained calmly | The same report in Hindi | Phone, dark mode |
 |---|---|---|
