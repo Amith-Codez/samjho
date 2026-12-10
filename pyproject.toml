@@ -6,7 +6,7 @@ requires-python = ">=3.12"
 dependencies = [
     "fastapi==0.166.0",
     "pydantic==2.14.4",
-    "google-genai==1.75.0",
+    "google-genai==3.7.0",
     "uvicorn==0.32.1",
     "httpx==0.29.0",
     "pypdf==6.4.1",
