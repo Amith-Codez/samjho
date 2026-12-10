@@ -32,6 +32,20 @@
       "continue": true
     },
     {
+      "src": "/fonts/(.*)",
+      "headers": {
+        "Cache-Control": "public, max-age=31536000, immutable"
+      },
+      "continue": true
+    },
+    {
+      "src": "/(css|js)/(.*)",
+      "headers": {
+        "Cache-Control": "public, max-age=3600"
+      },
+      "continue": true
+    },
+    {
       "src": "/api/(.*)",
       "dest": "api/index.py"
     },

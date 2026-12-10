@@ -12,12 +12,17 @@ import { fileProblem, readFile, readText, readSample, sampleText, initDrop } fro
 import { stopSpeaking } from './speech.js';
 import { renderSummary } from './result/summary.js';
 import { renderCards } from './result/cards.js';
+import { renderTable } from './result/table.js';
 import { renderQuestions, renderTerms } from './result/questions.js';
 import { renderCompare } from './result/compare.js';
 import { renderActions } from './result/actions.js';
 import { initSize } from './size.js';
+import { renderAbout } from './about.js';
+import { startBusy } from './busy.js';
 
 /** @typedef {import('./types.js').ReadResult} ReadResult */
+
+const READ_STEPS = ['Checking your file…', 'Reading each result…', 'Lining up the ranges…', 'Almost there…'];
 
 /**
  * Run a read step with a busy state and friendly errors, then go to step 2.
@@ -27,17 +32,20 @@ import { initSize } from './size.js';
 async function reading(job, busyEl) {
   const error = byId('add-error');
   error.textContent = '';
+  const stop = startBusy(READ_STEPS);
   busyEl.dataset.busy = 'true';
   busyEl.setAttribute('aria-busy', 'true');
+  state.earlier = null; // a new report never inherits the sample's history (the sample sets its own)
+  state.takenOn = null;
   try {
     const result = await job();
-    Object.assign(state, { method: result.method, provider: result.provider, notes: result.notes });
-    fillReview(result.rows, result.method, result.notes);
+    fillReview(result.rows, result.method, result.notes, result.skipped);
     show('check');
     announce(`Read ${result.rows.length} tests. Please check them.`);
   } catch (err) {
     error.textContent = err instanceof ApiError ? err.message : 'Something went wrong. Please try again.';
   } finally {
+    stop();
     busyEl.dataset.busy = 'false';
     busyEl.removeAttribute('aria-busy');
   }
@@ -47,8 +55,6 @@ async function reading(job, busyEl) {
 function onFile(file) {
   const problem = fileProblem(file);
   if (problem) { byId('add-error').textContent = problem; return; }
-  state.earlier = null;
-  state.takenOn = null;
   void reading(() => readFile(file), byId('drop'));
 }
 
@@ -62,16 +68,14 @@ function explaining(on) {
 }
 
 async function explain() {
-  const { rows, invalid } = readReview();
+  const { rows, invalid, message } = readReview();
   const error = byId('check-error');
-  if (invalid) { error.textContent = 'Each test needs a name and a result.'; invalid.focus(); return; }
+  if (invalid) { error.textContent = message; invalid.focus(); return; }
   if (!rows.length) { error.textContent = 'Add at least one test.'; return; }
   const lang = /** @type {HTMLSelectElement} */ (byId('lang')).value;
   explaining(true);
   try {
-    const result = await postJSON('/api/explain', { rows, lang });
-    state.result = result;
-    showResult(result, rows);
+    showResult(await postJSON('/api/explain', { rows, lang }), rows);
   } catch (err) {
     error.textContent = err instanceof ApiError ? err.message : 'Something went wrong. Please try again.';
   } finally {
@@ -85,7 +89,8 @@ async function explain() {
  */
 function showResult(result, rows) {
   renderSummary(result, state.takenOn);
-  renderCards(result.rows, result.lang);
+  renderTable(result);
+  renderCards(result.rows, result.labels, result.lang);
   renderQuestions(result.questions, result.lang);
   renderTerms(result.terms);
   renderCompare(rows);
@@ -97,7 +102,7 @@ function showResult(result, rows) {
 function deleteEverything() {
   stopSpeaking();
   clearState();
-  for (const id of ['rows', 'summary', 'cards', 'filters', 'questions', 'terms', 'compare', 'actions']) render(byId(id));
+  for (const id of ['rows', 'skipped', 'summary', 'table', 'cards', 'filters', 'questions', 'terms', 'compare', 'actions']) render(byId(id));
   /** @type {HTMLTextAreaElement} */ (byId('paste')).value = '';
   byId('compare').hidden = true;
   show('add');
@@ -109,13 +114,19 @@ async function status() {
     const [health, about] = await Promise.all([getJSON('/api/health'), getJSON('/api/about')]);
     byId('mode').textContent = health.ai ? 'AI ready' : 'Code-only mode';
     byId('mode-dot').dataset.on = String(health.ai);
-    render(byId('guard-rules'), about.safety_rules.map((/** @type {{label: string}} */ r) => h('li', {}, r.label)));
+    renderAbout(about);
   } catch {
     byId('mode').textContent = 'Offline';
   }
 }
 
+function wireHero() {
+  byId('hero-sample').addEventListener('click', () => reading(readSample, byId('hero-sample')));
+  byId('hero-add').addEventListener('click', (e) => { e.preventDefault(); show('add'); });
+}
+
 function wire() {
+  wireHero();
   initTheme();
   initSize();
   initTabs(byId('tab-upload').parentElement ?? document.body);
@@ -126,12 +137,13 @@ function wire() {
     void reading(() => readText(paste.value), byId('read-text'));
   });
   byId('paste-sample').addEventListener('click', async () => { paste.value = await sampleText(); paste.focus(); });
-  byId('start-typing').addEventListener('click', () => { fillReview([], 'typed'); addRow(); addRow(); show('check', { focus: false }); byId('rows').querySelector('input')?.focus(); });
+  byId('start-typing').addEventListener('click', () => { clearState(); fillReview([], 'typed'); addRow(); addRow(); show('check', { focus: false }); byId('rows').querySelector('input')?.focus(); });
   byId('sample').addEventListener('click', () => reading(readSample, byId('sample')));
-  byId('add-row').addEventListener('click', addRow);
+  byId('add-row').addEventListener('click', () => addRow());
   byId('back').addEventListener('click', () => show('add'));
   byId('explain').addEventListener('click', explain);
   byId('delete-all').addEventListener('click', deleteEverything);
+  addEventListener('beforeprint', () => { for (const d of document.querySelectorAll('details')) d.open = true; });
   void status();
 }
 

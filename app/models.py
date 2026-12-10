@@ -6,11 +6,14 @@ from datetime import date
 from enum import StrEnum
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 Short = Annotated[str, StringConstraints(strip_whitespace=True, max_length=80)]
 Tiny = Annotated[str, StringConstraints(strip_whitespace=True, max_length=40)]
 MAX_ROWS = 80
+MAX_TEXT_CHARS = 50_000  # pasted report text; keeps the line parser fast
+MAX_UPLOAD_B64_CHARS = 4_200_000  # 3 MB file once base64-encoded
+FILE_MIMES = {"pdf": {"application/pdf"}, "image": {"image/png", "image/jpeg", "image/webp"}}
 
 
 class Strict(BaseModel):
@@ -73,7 +76,17 @@ class ReadRequest(Strict):
 
     kind: Literal["pdf", "image", "text"]
     mime: Tiny = ""
-    data: Annotated[str, StringConstraints(min_length=1, max_length=4_200_000)]
+    data: Annotated[str, StringConstraints(min_length=1, max_length=MAX_UPLOAD_B64_CHARS)]
+
+    @model_validator(mode="after")
+    def _kind_matches(self) -> ReadRequest:
+        """A PDF must say it is a PDF, a photo an image, and text must be a sane size."""
+        if self.kind == "text":
+            if len(self.data) > MAX_TEXT_CHARS:
+                raise ValueError("Pasted text can be up to 50,000 characters.")
+        elif self.mime not in FILE_MIMES[self.kind]:
+            raise ValueError("The file type does not match.")
+        return self
 
 
 class Explanation(Strict):
@@ -102,6 +115,7 @@ class AnalysedRow(Strict):
     flag: str
     critical: bool
     unit_note: str
+    lab_note: str = ""
     explanation: Explanation
 
 
@@ -142,6 +156,7 @@ class ExplainResult(Strict):
     lang: Lang
     provider: str
     notes: list[str]
+    labels: dict[str, str] = Field(default_factory=dict)
 
 
 class ReadResult(Strict):
@@ -151,6 +166,7 @@ class ReadResult(Strict):
     method: Literal["pdf-text", "text", "ai"]
     provider: str
     notes: list[str]
+    skipped: list[str] = Field(default_factory=list)
 
 
 class Change(Strict):

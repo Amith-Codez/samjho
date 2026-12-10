@@ -27,6 +27,7 @@ export function show(stage, opts = { focus: true }) {
 /** @param {'add' | 'check' | 'understand'} stage */
 function focusHeading(stage) {
   const heading = byId(stage === 'understand' ? 'summary-title' : HEADINGS[stage]);
-  heading.scrollIntoView({ block: 'start' });
+  // Scroll the stage's top into view (below the floating header) so the disclaimer is seen first.
+  (heading.closest('[data-stage]') ?? heading).scrollIntoView({ block: 'start' });
   heading.focus({ preventScroll: true });
 }

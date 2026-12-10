@@ -12,20 +12,23 @@
   <link rel="stylesheet" href="/css/fonts.css">
   <link rel="stylesheet" href="/css/tokens.css">
   <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/hero.css">
   <link rel="stylesheet" href="/css/components.css">
   <link rel="stylesheet" href="/css/result.css">
+  <link rel="stylesheet" href="/css/how.css">
   <script type="module" src="/js/main.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to main content</a>
 
   <header class="topbar">
-    <div class="wrap topbar-in">
+    <div class="topbar-in">
       <a class="logo" href="#top" aria-label="Samjho home">
         <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9"/><path d="M8 17h4l2.5-6 4 11 2.5-5H24"/></svg>
         <span>samjho</span>
       </a>
       <nav class="links" aria-label="Site">
+        <a href="#app">Explain a report</a>
         <a href="#how">How it works</a>
         <a href="#safety">Safety</a>
         <a href="#privacy">Privacy</a>
@@ -43,15 +46,63 @@
   </header>
 
   <main id="main" tabindex="-1">
-    <section class="hero wrap" id="top" aria-labelledby="hero-title">
-      <p class="eyebrow"><span class="dot" data-on="true" aria-hidden="true"></span>Lab reports, explained calmly</p>
-      <h1 id="hero-title">Understand your lab report in <span class="serif">plain language.</span></h1>
-      <p class="lede">Upload a PDF or photo, paste the text, or type the values. Code checks every number against the ranges printed on <em>your</em> report. AI only explains, and a Safety Guard makes sure it never diagnoses.</p>
-      <ul class="trust" aria-label="What Samjho promises">
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg>Every value checked by code</li>
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6z"/></svg>Never diagnoses or prescribes</li>
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z"/></svg>Nothing is stored</li>
-      </ul>
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="aura" aria-hidden="true"></div>
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="dot" data-on="true" aria-hidden="true"></span>Free · private · no sign-up</p>
+          <h1 id="hero-title">Your lab report, <span class="serif">in plain words.</span></h1>
+          <p class="lede">Upload a PDF or photo, paste it, or type the values. Code checks every number against the ranges printed on <em>your</em> report. AI only explains, and a Safety Guard makes sure it never diagnoses.</p>
+          <div class="hero-cta">
+            <button class="btn btn-primary btn-lg" id="hero-sample" type="button">Try a sample report
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+            </button>
+            <a class="btn btn-lg" href="#app" id="hero-add">Add my report</a>
+          </div>
+          <ul class="trust" aria-label="What Samjho promises">
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg>Every value checked by code</li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6z"/></svg>Never diagnoses or prescribes</li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z"/></svg>Nothing is stored</li>
+          </ul>
+        </div>
+
+        <figure class="showcase" aria-hidden="true">
+          <div class="sheet">
+            <p class="sheet-head"><b>CITY DIAGNOSTICS</b><span>Complete blood count · 02 Dec 2026</span></p>
+            <div class="sheet-row sheet-cols"><span>Test</span><span>Result</span><span>Unit</span><span>Ref. range</span></div>
+            <div class="sheet-row hit"><span>Haemoglobin</span><span>11.2 L</span><span>g/dL</span><span>12.0–15.5</span></div>
+            <div class="sheet-row"><span>WBC count</span><span>7,400</span><span>/cumm</span><span>4,000–11,000</span></div>
+            <div class="sheet-row"><span>Platelets</span><span>2.6</span><span>lakh/cumm</span><span>1.5–4.5</span></div>
+            <div class="sheet-row"><span>HbA1c</span><span>5.8 H</span><span>%</span><span>4.0–5.6</span></div>
+            <div class="sheet-row"><span>TSH</span><span>3.1</span><span>µIU/mL</span><span>0.4–4.0</span></div>
+            <div class="sheet-row"><span>Vitamin D</span><span>18 L</span><span>ng/mL</span><span>30–100</span></div>
+          </div>
+          <div class="demo-card">
+            <div class="demo-top"><span class="cat">Blood count</span><span class="status below"><span>↓</span>Below range</span></div>
+            <p class="demo-name">Haemoglobin</p>
+            <p class="value"><b>11.2</b><span>g/dL</span></p>
+            <svg class="demo-bar" viewBox="0 0 300 44">
+              <rect class="track" x="10" y="12" width="280" height="8" rx="4"/>
+              <rect class="band" x="96" y="12" width="140" height="8" rx="4"/>
+              <line class="tick" x1="96" x2="96" y1="8" y2="24"/><line class="tick" x1="236" x2="236" y1="8" y2="24"/>
+              <text x="96" y="40" text-anchor="middle">12</text><text x="236" y="40" text-anchor="middle">15.5</text>
+              <circle class="marker demo-marker" cx="64" cy="16" r="7"/>
+            </svg>
+            <p class="demo-text">The protein in red blood cells that carries oxygen around your body.</p>
+          </div>
+          <p class="chip-float guard-chip"><span class="tick-dot">✓</span>Safety Guard · 9 rules passed</p>
+          <p class="chip-float lang-chip"><span lang="hi">हिन्दी</span> · <span lang="te">తెలుగు</span> · English</p>
+          <p class="chip-float q-chip">“What could this mean for me?”</p>
+        </figure>
+      </div>
+      <div class="wrap">
+        <dl class="stats">
+          <div><dt>tests in a reviewed glossary</dt><dd>49</dd></div>
+          <div><dt>safety rules on every AI sentence</dt><dd>9</dd></div>
+          <div><dt>reports stored, ever</dt><dd>0</dd></div>
+          <div><dt>languages, with read-aloud</dt><dd>3</dd></div>
+        </dl>
+      </div>
     </section>
 
     <section class="wrap app" id="app" aria-label="Explain my report">
@@ -73,12 +124,13 @@
         </div>
         <div class="panel" role="tabpanel" id="panel-upload" aria-labelledby="tab-upload">
           <label class="drop" id="drop" for="file">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
-            <span class="drop-title">Drop your report here, or <u>choose a file</u></span>
+            <span class="drop-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span>
+            <span class="drop-title">Drop your report here</span>
+            <span class="drop-btn">Choose a file</span>
             <span class="muted">PDF, JPG, PNG or WEBP · up to 3 MB</span>
             <input id="file" type="file" accept="application/pdf,image/png,image/jpeg,image/webp" class="sr-only" aria-describedby="file-note">
           </label>
-          <p class="note" id="file-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z"/></svg>Text PDFs are read by code on our server and never sent to AI. Photos and scans are read by Google Gemini. Nothing is saved.</p>
+          <p class="note" id="file-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z"/></svg>Text PDFs are read by code on our server. Photos, scans and PDFs our code can't read are sent to Google Gemini only to read them. Nothing is saved.</p>
         </div>
         <div class="panel" role="tabpanel" id="panel-paste" aria-labelledby="tab-paste" hidden>
           <label class="label" for="paste">Paste the results from your report</label>
@@ -92,6 +144,7 @@
           <p class="muted">Type each test as printed: name, result, unit and the reference range beside it.</p>
           <button class="btn btn-primary" id="start-typing" type="button">Start typing values</button>
         </div>
+        <p class="busy" id="busy" role="status" hidden><span class="spinner" aria-hidden="true"></span><span id="busy-text"></span></p>
         <p class="form-error" id="add-error" role="alert"></p>
         <div class="sample-line">
           <span class="muted">No report handy?</span>
@@ -104,6 +157,7 @@
           <h2 id="check-title" tabindex="-1">Check what we read</h2>
           <p class="muted" id="method">Compare each line with your report and fix anything that's wrong.</p>
         </div>
+        <div class="skipped" id="skipped" hidden></div>
         <div class="table-wrap" tabindex="0" role="region" aria-label="Report values, scrolls sideways">
           <table class="review">
             <caption class="sr-only">Report values. Every cell can be edited.</caption>
@@ -114,7 +168,7 @@
         <button class="btn btn-quiet btn-sm" id="add-row" type="button">+ Add a test</button>
         <div class="check-foot">
           <label class="lang"><span>Explain in</span>
-            <select id="lang"><option value="en">English</option><option value="hi">हिन्दी (Hindi)</option><option value="te">తెలుగు (Telugu)</option></select>
+            <select id="lang"><option value="en">English</option><option value="hi" lang="hi">हिन्दी (Hindi)</option><option value="te" lang="te">తెలుగు (Telugu)</option></select>
           </label>
           <div class="row-actions">
             <button class="btn" id="back" type="button">Back</button>
@@ -125,8 +179,9 @@
       </div>
 
       <div class="stage-result" id="step-understand" data-stage="understand" hidden>
-        <p class="disclaimer" role="note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v5m0 3h.01M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span><strong>Samjho explains; it doesn't diagnose.</strong> Please go through your results with a doctor or qualified healthcare professional.</span></p>
+        <p class="disclaimer" role="note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v5m0 3h.01M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span id="disclaimer-text"><strong>Samjho explains; it doesn't diagnose.</strong> Please go through your results with a doctor or qualified healthcare professional.</span></p>
         <section class="card summary" id="summary" aria-labelledby="summary-title"></section>
+        <div class="card table-card" id="table"></div>
         <div class="toolbar no-print" id="actions" aria-label="Actions" role="group"></div>
         <section class="results" aria-labelledby="results-title">
           <div class="results-head">
@@ -150,7 +205,8 @@
           <h2 id="privacy-title">Your report stays yours</h2>
           <ul class="ticks">
             <li>We read your report in memory and never save it: no database, no account, no logs of what you upload.</li>
-            <li>Text PDFs and typed values are read by code. Only photos, scans and the explanation of unusual tests use Google Gemini (or Groq as a backup).</li>
+            <li>Text PDFs, pasted text and typed values are read by code. AI (Google Gemini, with Groq as a backup) is used only to read photos, scans or text our code can't read, and to explain tests our glossary doesn't cover. It only ever sees test names for that.</li>
+            <li>Hindi and Telugu are fixed, checked text. No AI translates your results, and no model ever sees your numbers to explain them.</li>
             <li>Close the tab or press the button, and everything on this page is gone.</li>
           </ul>
         </div>
@@ -163,28 +219,60 @@
     <section class="wrap info how" id="how" aria-labelledby="how-title">
       <p class="kicker">How it works</p>
       <h2 id="how-title">AI explains. <span class="serif">Code decides.</span></h2>
+      <p class="muted how-lede">Large language models are good with words and bad at being certain. So Samjho gives each job to whatever does it best.</p>
       <ol class="how-grid">
-        <li class="card"><span class="how-n">1</span><h3>Read</h3><p class="muted">Code reads text PDFs and typed or pasted values. Only photos and scans go to AI, which copies the rows exactly; you check every one.</p></li>
-        <li class="card"><span class="how-n">2</span><h3>Check</h3><p class="muted">Code compares each value with the range printed on your report: within, above or below. We never swap in our own "normal" values.</p></li>
-        <li class="card"><span class="how-n">3</span><h3>Explain</h3><p class="muted">Explanations come from a reviewed glossary based on MedlinePlus (US National Library of Medicine). AI writes only for tests the glossary doesn't cover.</p></li>
+        <li class="card">
+          <div class="mini mini-read" aria-hidden="true"><span>PDF</span><span>Photo</span><span>Text</span><span>Typed</span></div>
+          <h3><span class="how-n">1</span>Read</h3>
+          <p class="muted">Code reads text PDFs, pasted text and typed values. Only photos and scans go to AI, which copies rows exactly. You check every one.</p>
+        </li>
+        <li class="card">
+          <div class="mini mini-check" aria-hidden="true"><i class="m-band"></i><i class="m-dot"></i><b>12.0</b><b>15.5</b></div>
+          <h3><span class="how-n">2</span>Check</h3>
+          <p class="muted">Code compares each value with the range printed on your report: within, above or below. We never swap in our own "normal".</p>
+        </li>
+        <li class="card">
+          <div class="mini mini-explain" aria-hidden="true"><span>What is HbA1c?</span><span lang="hi">एचबीए1सी क्या है?</span></div>
+          <h3><span class="how-n">3</span>Explain</h3>
+          <p class="muted">A reviewed glossary adapted from MedlinePlus (US National Library of Medicine) explains 49 tests, in English, Hindi and Telugu. AI writes only for the rest, in English, and never sees your numbers.</p>
+        </li>
       </ol>
-      <div class="card guard" id="safety">
-        <div>
+      <div class="guard" id="safety">
+        <div class="guard-copy">
           <p class="kicker">Safety Guard</p>
           <h3>Every AI sentence is checked by code before you see it</h3>
-          <p class="muted">A prompt can ask a model to behave. Only code can make sure it did. Any sentence that breaks a rule is removed.</p>
+          <p class="muted">A prompt can ask a model to behave. Only code can make sure it did. A sentence that breaks any rule is removed, and every result shows how many were checked. The tests attack it with 27 sentences a hostile reviewer wrote; every one is removed.</p>
+          <ul class="rules" id="guard-rules" aria-label="Safety Guard rules"></ul>
         </div>
-        <ul class="rules" id="guard-rules" aria-label="Safety Guard rules"></ul>
+        <div class="console" role="group" aria-labelledby="console-title">
+          <p class="console-head"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span id="console-title">Live from the Safety Guard on our server</span></p>
+          <ul class="console-lines" id="guard-demo" aria-label="Example AI sentences and what the guard did"></ul>
+          <p class="console-foot" id="guard-foot"></p>
+        </div>
       </div>
     </section>
   </main>
 
-  <footer class="wrap footer">
-    <p><strong>Samjho</strong> (समझो, "understand") is an educational tool, not a medical device. It does not diagnose, prescribe or recommend treatment.</p>
-    <p class="muted">Test explanations adapted from <a href="https://medlineplus.gov/lab-tests/">MedlinePlus</a>, US National Library of Medicine.</p>
+  <footer class="footer">
+    <div class="wrap footer-in">
+      <div class="footer-brand">
+        <a class="logo" href="#top" aria-label="Samjho, back to top">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9"/><path d="M8 17h4l2.5-6 4 11 2.5-5H24"/></svg>
+          <span>samjho</span>
+        </a>
+        <p class="muted"><span lang="hi">समझो</span> means "understand". An educational tool, not a medical device: it does not diagnose, prescribe or recommend treatment.</p>
+      </div>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="#app">Explain a report</a>
+        <a href="#how">How it works</a>
+        <a href="#safety">Safety Guard</a>
+        <a href="#privacy">Privacy</a>
+      </nav>
+    </div>
+    <p class="wrap footer-note muted">Test explanations adapted from <a href="https://medlineplus.gov/lab-tests/">MedlinePlus</a>, US National Library of Medicine. Built for PromptWars × 7Blocks.</p>
   </footer>
 
-  <div class="toast" id="toast" hidden></div>
+  <div class="toast" id="toast" aria-hidden="true" hidden></div>
   <div class="sr-only" id="announcer" aria-live="polite"></div>
 </body>
 </html>

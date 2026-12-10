@@ -33,7 +33,7 @@ function spoken(result) {
  */
 function toggleSpeech(button, result) {
   /** @param {boolean} on */
-  const set = (on) => { button.setAttribute('aria-pressed', String(on)); button.lastChild && (button.lastChild.textContent = on ? 'Stop reading' : 'Read aloud'); };
+  const set = (on) => { button.lastChild && (button.lastChild.textContent = on ? 'Stop reading' : 'Read aloud'); };
   if (speaking()) { stopSpeaking(); set(false); return; }
   set(true);
   speak(spoken(result), result.lang, () => set(false));
@@ -63,7 +63,7 @@ async function share(text) {
  * @param {() => void} restart
  */
 export function renderActions(result, restart) {
-  const read = canSpeak() ? h('button', { class: 'btn btn-sm', type: 'button', 'aria-pressed': 'false' }, h('span', { 'aria-hidden': 'true' }, '🔊 '), h('span', {}, 'Read aloud')) : null;
+  const read = canSpeak() ? h('button', { class: 'btn btn-sm', type: 'button' }, h('span', { 'aria-hidden': 'true', class: 'ico-speak' }), h('span', {}, 'Read aloud')) : null;
   read?.addEventListener('click', () => toggleSpeech(read, result));
   const canShare = typeof navigator.share === 'function';
   render(byId('actions'),

@@ -29,7 +29,7 @@ main:focus { outline: none; }
 .btn-primary:hover { background: var(--brand-ink); border-color: var(--brand-ink); }
 .btn-quiet { border-color: transparent; background: transparent; color: var(--brand-ink); }
 .btn-quiet:hover { background: var(--brand-soft); }
-.btn-sm { min-height: 36px; padding: 0 14px; font-size: .875rem; }
+.btn-sm { min-height: 44px; padding: 0 14px; font-size: .875rem; }
 .btn-danger { color: var(--crit); border-color: color-mix(in srgb, var(--crit) 40%, var(--line)); }
 .btn[disabled] { opacity: .55; cursor: progress; }
 .icon-btn { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); }
@@ -41,8 +41,6 @@ main:focus { outline: none; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow); }
 .form-error { color: var(--crit); font-weight: 600; font-size: .9rem; }
 .form-error:empty { display: none; }
-@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-.rise { animation: rise .32s var(--ease) both; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .spinner { width: 18px; height: 18px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: spin .8s linear infinite; }
 @media (prefers-reduced-motion: reduce) {
@@ -51,5 +49,4 @@ main:focus { outline: none; }
 @media (forced-colors: active) {
   :focus-visible { outline: 3px solid CanvasText; }
   .card, .btn, .pill, .chip, .status, .tab { border: 1px solid CanvasText; }
-  .status::before { forced-color-adjust: none; }
 }

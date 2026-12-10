@@ -10,7 +10,7 @@ from fastapi.responses import JSONResponse
 from app.core import glossary, samples, service
 from app.core.compare import compare as compare_reports
 from app.core.files import FileRejectedError
-from app.core.safety import rule_labels
+from app.core.safety import demo, rule_labels
 from app.llm.client import client_from_env, provider_names
 from app.models import CompareRequest, CompareResult, ExplainRequest, ExplainResult, ReadRequest
 from app.security.middleware import error
@@ -35,7 +35,7 @@ async def health() -> dict[str, Any]:
 async def about() -> dict[str, Any]:
     """The Safety Guard rules and glossary size, for the How it works section."""
     rules = [{"id": i, "label": label} for i, label in rule_labels()]
-    return {"safety_rules": rules, "glossary_tests": len(glossary.entries())}
+    return {"safety_rules": rules, "glossary_tests": len(glossary.entries()), "demo": demo()}
 
 
 @router.get("/sample")

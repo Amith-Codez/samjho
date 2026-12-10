@@ -32,20 +32,23 @@ const count = (kind, n, label) => h('div', { class: `count ${kind}` }, h('b', {}
 export function renderSummary(result, takenOn) {
   const s = result.summary;
   const safe = result.safety;
-  const when = takenOn ? ` · sample taken ${new Date(takenOn).toLocaleDateString('en-IN', { dateStyle: 'medium' })}` : '';
+  const L = result.labels;
+  const when = takenOn ? ` · ${new Date(takenOn).toLocaleDateString('en-IN', { dateStyle: 'medium' })}` : '';
   render(byId('summary'),
     h('div', {},
-      h('p', { class: 'kicker' }, `${plural(s.total, 'test')} checked${when}`),
+      h('p', { class: 'kicker', lang: result.lang }, `${L.ui_checked.replace('{count}', String(s.total))}${when}`),
       h('h2', { id: 'summary-title', tabindex: '-1' }, 'Your report, ', h('span', { class: 'serif' }, 'in plain words')),
       h('p', { class: 'sentence', lang: result.lang }, s.sentence),
       h('p', { class: 'safety' },
         h('span', { class: 'badge' }, safe.passed ? '✓ Safety Guard passed' : 'Safety Guard'),
         `${safe.rules} rules · ${plural(safe.sentences_checked, 'AI sentence')} checked · ${safe.sentences_removed} removed`),
-      result.notes.length ? h('div', { class: 'notes' }, result.notes.map((n) => h('p', {}, n))) : null),
-    h('div', {},
+      result.notes.length ? h('div', { class: 'notes', lang: result.lang }, result.notes.map((n) => h('p', {}, n))) : null),
+    h('div', { lang: result.lang },
       h('div', { class: 'counts' },
-        count('ok', s.within, 'within range'),
-        count('watch', s.outside, 'outside range'),
-        count('none', s.no_range, 'no range printed')),
-      mix(s)));
+        count('ok', s.within, L.ui_within),
+        count('watch', s.outside, L.ui_outside),
+        count('none', s.no_range, L.ui_no_range)),
+      mix(s),
+      h('div', { class: 'next' }, h('p', { class: 'next-title' }, L.ui_next), h('p', {}, L.ui_next_text))));
+  render(byId('disclaimer-text'), h('span', { lang: result.lang }, L.ui_disclaimer));
 }

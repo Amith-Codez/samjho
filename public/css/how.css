@@ -1,0 +1,45 @@
+/* How it works: three step cards with mini visuals, and the Safety Guard with its live console. */
+.how h2 { font-size: clamp(1.9rem, 4vw, 3rem); font-weight: 760; letter-spacing: -.04em; }
+.how-lede { margin-top: 10px; max-width: 60ch; font-size: 1.05rem; }
+.how-grid { list-style: none; padding: 0; margin: 28px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.how-grid li { padding: 22px; display: grid; gap: 10px; align-content: start; }
+.how-grid h3 { display: flex; align-items: center; gap: 10px; font-size: 1.2rem; margin-top: 6px; }
+.how-n { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--brand-soft); color: var(--brand-ink); font-size: .85rem; font-weight: 700; }
+.mini { height: 108px; border-radius: var(--r-md); background: var(--surface-2); position: relative; overflow: hidden; }
+.mini-read { display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 8px; padding: 14px; }
+.mini-read span { padding: 6px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font-size: .8rem; font-weight: 600; }
+.mini-read span:first-child { background: var(--brand); color: light-dark(#fff, #06201F); border-color: var(--brand); }
+.mini-check::before { content: ""; position: absolute; left: 18px; right: 18px; top: 46px; height: 10px; border-radius: 6px; background: var(--surface); }
+.mini-check .m-band { position: absolute; left: 38%; right: 22%; top: 46px; height: 10px; border-radius: 6px; background: var(--band); }
+.mini-check .m-dot { position: absolute; left: calc(26% - 8px); top: 43px; width: 16px; height: 16px; border-radius: 50%; background: var(--watch); border: 3px solid var(--surface); }
+.mini-check b { position: absolute; top: 66px; font: 600 .72rem var(--sans); color: var(--ink-3); transform: translateX(-50%); }
+.mini-check b:first-of-type { left: 38%; } .mini-check b:last-of-type { left: 78%; }
+.mini-explain { display: grid; align-content: center; gap: 8px; padding: 14px 18px; }
+.mini-explain span { width: fit-content; max-width: 100%; padding: 8px 12px; border-radius: 14px 14px 14px 4px; background: var(--surface); border: 1px solid var(--line); font-size: .82rem; font-weight: 600; }
+.mini-explain span:last-child { justify-self: end; border-radius: 14px 14px 4px; background: var(--brand-soft); color: var(--brand-ink); border-color: transparent; }
+
+.guard { margin-top: 18px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 18px; align-items: stretch; }
+.guard-copy { padding: clamp(22px, 3vw, 32px); border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.guard-copy h3 { font-size: 1.35rem; margin-bottom: 8px; }
+.rules { list-style: none; padding: 0; margin: 18px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.rules li { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: var(--r-sm); background: var(--surface-2); font-size: .875rem; }
+.rules li::before { content: "✓"; color: var(--ok); font-weight: 800; }
+.console { border-radius: var(--r-lg); background: #0E1215; color: #E6EAED; padding: 18px 20px 22px; box-shadow: var(--shadow); border: 1px solid #262D33;
+  font: 500 .875rem/1.5 var(--mono); }
+.console-head { display: flex; align-items: center; gap: 12px; padding-bottom: 14px; margin-bottom: 10px; border-bottom: 1px solid #262D33; color: #A9B3BA; font: 600 .8rem var(--sans); }
+.dots { display: inline-flex; gap: 6px; } .dots i { width: 10px; height: 10px; border-radius: 50%; background: #3A434B; }
+.console-lines { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.line { display: grid; gap: 4px; padding: 10px 12px; border-radius: 10px; background: #151B20; border-left: 3px solid #4FD1A5; }
+.line.removed { border-left-color: #FF8F85; }
+.line.removed .said { text-decoration: line-through; text-decoration-color: #FF8F85; color: #9AA4AC; }
+.console-foot { margin-top: 16px; color: #8E979F; font-size: .78rem; }
+.verdict { font: 700 .75rem var(--sans); letter-spacing: .02em; color: #4FD1A5; }
+.line.removed .console-foot { margin-top: 16px; color: #8E979F; font-size: .78rem; }
+.verdict { color: #FF9C93; }
+@media (max-width: 860px) {
+  .how-grid, .guard, .rules { grid-template-columns: minmax(0, 1fr); }
+}
+@media (forced-colors: active) {
+  .console, .line, .guard-copy { border: 1px solid CanvasText; }
+  .console, .console * { background-color: Canvas !important; color: CanvasText !important; }
+}

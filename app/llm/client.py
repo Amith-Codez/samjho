@@ -151,7 +151,7 @@ class GroqClient:
         self._loop: asyncio.AbstractEventLoop | None = None
 
     def _client(self) -> httpx.AsyncClient:
-        """One pooled client per event loop, so the three parallel Workhorse calls share a
+        """One pooled client per event loop, so parallel calls share a
         warm TLS connection instead of each opening its own."""
         loop = asyncio.get_running_loop()
         if self._http is None or self._loop is not loop:
@@ -204,7 +204,7 @@ class ChainClient:
     """Try providers in order; a provider that fails twice in a row rests for a while.
 
     The resting period (a circuit breaker) means one provider's outage costs one slow call,
-    not one per agent step. Every answer says which provider gave it.
+    not one per request. Every answer says which provider gave it.
     """
 
     def __init__(

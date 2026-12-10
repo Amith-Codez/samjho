@@ -11,6 +11,7 @@
   --on-ink: light-dark(#FFFFFF, #0E1215);
   --line: light-dark(#E2DFD7, #262D33);
   --line-strong: light-dark(#CFCBC1, #36404A);
+  --field-line: light-dark(#8A857A, #7D8792); /* 3:1 against the surface (WCAG 1.4.11) */
   --brand: light-dark(#0B5F66, #5CC6CB);
   --brand-ink: light-dark(#084A50, #8ADCE0);
   --brand-soft: light-dark(#E2F0EF, #10302F);
@@ -18,7 +19,6 @@
   --ok-soft: light-dark(#E3F3EC, #0F2C24);
   --watch: light-dark(#9A5205, #F5B556);
   --watch-soft: light-dark(#FBEFDD, #33250F);
-  --watch-band: light-dark(#F3D9B4, #5A4220);
   --crit: light-dark(#B42318, #FF8F85);
   --crit-soft: light-dark(#FDEBE9, #3A1714);
   --none: light-dark(#5F656D, #8E979F);

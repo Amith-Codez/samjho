@@ -1,27 +1,17 @@
 // @ts-check
-/** A small status toast with an optional action, e.g. "Catering changed · Undo". */
-import { byId, h, render } from './dom.js';
+/** A short visual confirmation. Screen readers hear the same words through the page's live region. */
+import { byId, announce } from './dom.js';
 
 const SHOW_MS = 6000;
 /** @type {number | undefined} */
 let timer;
 
-/**
- * @param {string} message
- * @param {{label: string, run: () => void}} [action]
- */
-export function toast(message, action) {
+/** @param {string} message */
+export function toast(message) {
   const box = byId('toast');
   window.clearTimeout(timer);
-  const button = action ? h('button', { type: 'button', onclick: () => { hide(); action.run(); } }, action.label) : null;
-  render(box, h('span', { role: 'status' }, message), button);
+  box.textContent = message;
   box.hidden = false;
-  const later = () => { timer = window.setTimeout(hide, SHOW_MS); };
-  box.onmouseenter = () => window.clearTimeout(timer);
-  box.onmouseleave = later;
-  later();
-}
-
-function hide() {
-  byId('toast').hidden = true;
+  announce(message);
+  timer = window.setTimeout(() => { box.hidden = true; }, SHOW_MS);
 }

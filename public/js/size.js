@@ -10,7 +10,7 @@ function apply(large) {
   else delete document.documentElement.dataset.size;
   const button = byId('size');
   button.setAttribute('aria-pressed', String(large));
-  button.setAttribute('aria-label', large ? 'Use normal text size' : 'Use larger text');
+  button.setAttribute('aria-label', 'Larger text');
 }
 
 /** Apply a saved choice and wire the toggle. */

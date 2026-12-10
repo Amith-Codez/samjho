@@ -9,7 +9,7 @@ const isDark = () => (document.documentElement.dataset.theme ?? (matchMedia('(pr
 function label() {
   const button = byId('theme');
   const dark = isDark();
-  button.setAttribute('aria-label', dark ? 'Use light theme' : 'Use dark theme');
+  button.setAttribute('aria-label', 'Dark theme'); // a toggle keeps one name; aria-pressed says its state
   button.setAttribute('aria-pressed', String(dark));
 }
 

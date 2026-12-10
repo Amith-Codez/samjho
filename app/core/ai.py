@@ -7,17 +7,16 @@ AI writes for a user passes the Safety Guard before it is shown.
 from __future__ import annotations
 
 import json
+import re
 from functools import lru_cache
 from pathlib import Path
 
 from pydantic import BaseModel, Field, ValidationError
 
-from app.core.safety import Guard
-from app.llm.client import AIResult, AIUnavailableError, Chain
-from app.models import Explanation, Lang, ReportRow
+from app.llm.client import AIResult, Chain
+from app.models import Explanation, ReportRow
 
 PROMPTS = Path(__file__).resolve().parents[2] / "prompts"
-LANG_NAMES = {Lang.HI: "Hindi", Lang.TE: "Telugu"}
 AI_SOURCE = "AI-written, checked by the Safety Guard"
 
 
@@ -45,12 +44,6 @@ class Explained(BaseModel):
     """What the explainer model must return."""
 
     items: list[_Explained] = Field(default_factory=list)
-
-
-class Translated(BaseModel):
-    """What the translator model must return."""
-
-    texts: list[str] = Field(default_factory=list)
 
 
 @lru_cache(maxsize=8)
@@ -90,29 +83,22 @@ async def read_text(client: Chain, text: str) -> tuple[list[ReportRow], str]:
     return keep_valid(result.data.rows), result.provider
 
 
-async def explain_unknown(
-    client: Chain, names: list[str], guard: Guard
-) -> tuple[dict[str, Explanation], str]:
-    """Explanations for tests the glossary doesn't cover, each sentence safety-checked."""
+_TEST_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 ().,/%+'-]{0,39}$")
+MAX_NAME_WORDS = 6
+
+
+def explainable(name: str) -> bool:
+    """Only short, plain test names go to the AI: a sentence hidden in a name never does."""
+    return bool(_TEST_NAME.match(name)) and len(name.split()) <= MAX_NAME_WORDS
+
+
+async def explain_unknown(client: Chain, names: list[str]) -> tuple[dict[str, Explanation], str]:
+    """Explanations for tests the glossary doesn't cover (checked by the guard when shown)."""
     result = await client.generate(prompt("explainer"), block("tests", names), Explained)
     wanted = set(names)
     found = {
-        item.name: Explanation(
-            what=guard.clean(item.what),
-            why=guard.clean(item.why),
-            source=AI_SOURCE,
-            ai_written=True,
-        )
+        item.name: Explanation(what=item.what, why=item.why, source=AI_SOURCE, ai_written=True)
         for item in result.data.items
-        if item.name in wanted
+        if item.name in wanted and item.what.strip()
     }
     return found, result.provider
-
-
-async def translate(client: Chain, texts: list[str], lang: Lang) -> list[str]:
-    """Translate texts in one call; raise if the answer doesn't line up one-to-one."""
-    payload = block("texts", {"language": LANG_NAMES[lang], "texts": texts})
-    result = await client.generate(prompt("translator"), payload, Translated)
-    if len(result.data.texts) != len(texts) or not all(t.strip() for t in result.data.texts):
-        raise AIUnavailableError("translation did not line up")
-    return result.data.texts

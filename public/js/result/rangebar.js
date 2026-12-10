@@ -5,7 +5,7 @@ import { short } from '../format.js';
 
 /** @typedef {import('../types.js').Analysed} Analysed */
 
-const W = 300;
+const W = 520;
 const PAD = 10;
 
 /**
@@ -37,12 +37,14 @@ export function rangeBar(row) {
   const bandFrom = x(row.low ?? min);
   const bandTo = x(row.high ?? max);
   const ticks = [row.low, row.high].filter((n) => n !== null).map((n) => /** @type {number} */ (n));
-  return svg('svg', { class: 'bar', viewBox: `0 0 ${W} 44`, 'aria-hidden': 'true', focusable: 'false' },
-    svg('rect', { class: 'track', x: PAD, y: 12, width: W - PAD * 2, height: 8, rx: 4 }),
-    svg('rect', { class: 'band', x: bandFrom, y: 12, width: Math.max(bandTo - bandFrom, 2), height: 8, rx: 4 }),
+  const at = x(row.number);
+  return svg('svg', { class: 'bar', viewBox: `0 0 ${W} 62`, 'aria-hidden': 'true', focusable: 'false' },
+    svg('rect', { class: 'track', x: PAD, y: 26, width: W - PAD * 2, height: 10, rx: 5 }),
+    svg('rect', { class: 'band', x: bandFrom, y: 26, width: Math.max(bandTo - bandFrom, 2), height: 10, rx: 5 }),
     ticks.flatMap((n) => [
-      svg('line', { class: 'tick', x1: x(n), x2: x(n), y1: 8, y2: 24 }),
-      svg('text', { x: x(n), y: 40, 'text-anchor': 'middle' }, short(n)),
+      svg('line', { class: 'tick', x1: x(n), x2: x(n), y1: 21, y2: 41 }),
+      svg('text', { x: x(n), y: 58, 'text-anchor': 'middle' }, short(n)),
     ]),
-    svg('circle', { class: 'marker', cx: x(row.number), cy: 16, r: 7 }));
+    svg('text', { class: 'you', x: Math.min(Math.max(at, 30), W - 30), y: 13, 'text-anchor': 'middle' }, `You · ${row.value}`),
+    svg('circle', { class: 'marker', cx: at, cy: 31, r: 8 }));
 }

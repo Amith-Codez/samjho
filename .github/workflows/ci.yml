@@ -25,7 +25,7 @@ jobs:
       - name: Tests (coverage gate 95%)
         run: pytest --cov=app
       - name: Dependency audit (known CVEs)
-        run: pip install pip-audit && pip-audit -r requirements.txt
+        run: pip install pip-audit==2.7.3 && pip-audit -r requirements.txt
 
   web:
     runs-on: ubuntu-24.04

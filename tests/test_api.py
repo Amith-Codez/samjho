@@ -37,11 +37,11 @@ def test_health_about_and_sample(client: TestClient) -> None:
         "status": "ok",
         "ai": False,
         "providers": [],
-        "glossary_tests": 48,
-        "safety_rules": 8,
+        "glossary_tests": 49,
+        "safety_rules": 10,
     }
     about = client.get("/api/about").json()
-    assert len(about["safety_rules"]) == 8 and about["glossary_tests"] == 48
+    assert len(about["safety_rules"]) == 10 and about["glossary_tests"] == 49
     sample = client.get("/api/sample").json()
     assert sample["latest"]["taken_on"] == "2026-12-02" and sample["text"]
 

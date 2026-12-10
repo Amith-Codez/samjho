@@ -21,7 +21,9 @@ _LOWER = re.compile(
     rf"^\s*(>=|≥|>|more\s*than|above|over|at\s*least|min(?:imum)?)\s*:?\s*({_NUM})\s*$",
     re.IGNORECASE,
 )
-_VALUE = re.compile(rf"^\s*(<=|>=|<|>|≤|≥)?\s*({_NUM})")
+_UNIT_AFTER = re.compile(r"^(.*\d\)?)\s*[A-Za-zµμ%/][^\d]*$")
+_NONE_WORDS = {"nil", "absent", "negative", "not detected", "non reactive", "none"}
+_FULL = re.compile(rf"^\s*(<=|>=|<|>|≤|≥)?\s*({_NUM})\s*$")
 _CRITICAL = re.compile(r"crit|panic|\*\*|alert", re.IGNORECASE)
 _STRICT_UPPER = {"<", "less than", "below", "under"}
 _STRICT_LOWER = {">", "more than", "above", "over"}
@@ -37,28 +39,51 @@ class Range:
     high_inclusive: bool = True
 
 
+def _num(text: str) -> float:
+    """A printed number: "7,400" is seven thousand four hundred, but "4,5" is a decimal comma."""
+    if re.fullmatch(r"[-+]?\d+,\d{1,2}", text):
+        return float(text.replace(",", "."))
+    return float(text.replace(",", ""))
+
+
 def to_number(text: str) -> float | None:
-    """The first number in ``text`` ("1,200" -> 1200.0, "<5" -> 5.0), or None."""
-    match = _VALUE.match(text.strip())
-    return float(match.group(2).replace(",", "")) if match else None
+    """The value when ``text`` is one number ("1,200" -> 1200.0, "<5" -> 5.0), else None.
+
+    "4-6" or "12 to 15" are not one number, so they are never compared with a range.
+    """
+    match = _FULL.match(text.strip())
+    return _num(match.group(2)) if match else None
 
 
 def _word(text: str) -> str:
-    return re.sub(r"\s+", " ", text.strip().lower())
+    return re.sub(r"[\s-]+", " ", text.strip().lower())
+
+
+def _same_words(value: str, reference: str) -> bool:
+    """ "Nil" and "Absent" both mean none was found; otherwise the words must match."""
+    a, b = _word(value), _word(reference)
+    return a == b or (a in _NONE_WORDS and b in _NONE_WORDS)
 
 
 def parse_range(text: str) -> Range | None:
-    """Parse "13.0-17.0", "<200", "Up to 5.7", ">= 40" and similar, or return None."""
+    """Parse "13.0-17.0", "<200", "Up to 5.7", ">= 40", "(12-15) g/dL" and similar, or None."""
     cleaned = text.strip().rstrip(".").replace("\u2009", " ")
+    found = _parse(cleaned.strip("()[] "))
+    if found is None and (unit_after := _UNIT_AFTER.match(cleaned)):
+        found = _parse(unit_after.group(1).strip("()[] "))
+    return found
+
+
+def _parse(cleaned: str) -> Range | None:
     if match := _BETWEEN.match(cleaned):
-        low, high = (float(g.replace(",", "")) for g in match.groups())
+        low, high = (_num(g) for g in match.groups())
         return Range(min(low, high), max(low, high))
     if match := _UPPER.match(cleaned):
         strict = _word(match.group(1)) in _STRICT_UPPER
-        return Range(None, float(match.group(2).replace(",", "")), high_inclusive=not strict)
+        return Range(None, _num(match.group(2)), high_inclusive=not strict)
     if match := _LOWER.match(cleaned):
         strict = _word(match.group(1)) in _STRICT_LOWER
-        return Range(float(match.group(2).replace(",", "")), None, low_inclusive=not strict)
+        return Range(_num(match.group(2)), None, low_inclusive=not strict)
     return None
 
 
@@ -82,9 +107,8 @@ def status_of(value_text: str, range_text: str) -> Status:
         if _below(number, rng):
             return Status.BELOW
         return Status.ABOVE if _above(number, rng) else Status.WITHIN
-    if range_text.strip() and number is None and to_number(range_text) is None:
-        same = _word(value_text) == _word(range_text)
-        return Status.WITHIN if same else Status.DIFFERENT
+    if range_text.strip() and rng is None and number is None and to_number(range_text) is None:
+        return Status.WITHIN if _same_words(value_text, range_text) else Status.DIFFERENT
     return Status.NO_RANGE
 
 

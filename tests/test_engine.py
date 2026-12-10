@@ -5,13 +5,13 @@ from __future__ import annotations
 from datetime import date
 
 import pytest
-from app.core import glossary
+from app.core import glossary, i18n
 from app.core.analyse import analyse, analyse_row
 from app.core.compare import compare
-from app.core.questions import GENERAL, MAX_QUESTIONS, questions_for
+from app.core.questions import GENERAL_KEYS, MAX_QUESTIONS, questions_for
 from app.core.samples import EARLIER, LATEST
 from app.core.summary import summarise
-from app.models import CompareRequest, DatedReport, ReportRow, Status
+from app.models import CompareRequest, DatedReport, Lang, ReportRow, Status
 
 
 def row(name: str, value: str, unit: str = "", rng: str = "", flag: str = "") -> ReportRow:
@@ -81,7 +81,7 @@ def test_questions_put_critical_first_and_are_capped() -> None:
     )
     questions = questions_for(rows)
     assert "Potassium" in questions[0] and "Haemoglobin" in questions[1]
-    assert questions[-1] in GENERAL
+    assert questions[-1] in [i18n.t(Lang.EN, k) for k in GENERAL_KEYS]
     many = analyse([row(f"Test {i}", "9", "", "1 - 2") for i in range(12)])
     assert len(questions_for(many)) == MAX_QUESTIONS
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import time
 from collections import defaultdict, deque
 from collections.abc import Awaitable, Callable
@@ -15,6 +16,7 @@ UPLOAD_BODY_BYTES = 5 * 1024 * 1024  # a 3 MB file is about 4 MB once base64-enc
 UPLOAD_PATHS = frozenset({"/api/read"})
 WINDOW_S = 60.0
 LIMITS = {"/api/read": 10, "/api/explain": 30, "/api/compare": 60}
+MAX_TRACKED = 5_000  # forget idle callers past this many, so memory stays bounded
 HEADERS = {
     "Content-Security-Policy": (
         "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
@@ -51,6 +53,8 @@ class RateLimiter:
         if limit is None:
             return True
         moment = time.monotonic() if now is None else now
+        if len(self._hits) > MAX_TRACKED:
+            self._forget_idle(moment)
         hits = self._hits[f"{client}|{path}"]
         while hits and moment - hits[0] > self._window:
             hits.popleft()
@@ -58,6 +62,11 @@ class RateLimiter:
             return False
         hits.append(moment)
         return True
+
+    def _forget_idle(self, moment: float) -> None:
+        idle = [k for k, v in self._hits.items() if not v or moment - v[-1] > self._window]
+        for key in idle:
+            del self._hits[key]
 
 
 class SecurityMiddleware(BaseHTTPMiddleware):
@@ -69,10 +78,12 @@ class SecurityMiddleware(BaseHTTPMiddleware):
 
     async def dispatch(self, request: Request, call_next: Next) -> Response:
         """Apply the checks, then the headers."""
-        size = request.headers.get("content-length", "0")
+        size = request.headers.get("content-length", "0" if request.method == "GET" else "")
         cap = UPLOAD_BODY_BYTES if request.url.path in UPLOAD_PATHS else MAX_BODY_BYTES
-        if not size.isdigit() or int(size) > cap:
-            response: Response = error(
+        if not size.isdigit():  # a chunked body has no length, so its size can't be capped
+            response: Response = error(411, "length_required", "Please send a Content-Length.")
+        elif int(size) > cap:
+            response = error(
                 413, "payload_too_large", "That is too large. Files can be up to 3 MB."
             )
         elif not self.limiter.allow(_client(request), request.url.path):
@@ -80,6 +91,8 @@ class SecurityMiddleware(BaseHTTPMiddleware):
         else:
             response = await call_next(request)
         response.headers.update(HEADERS)
+        if request.url.path.startswith("/api/"):
+            response.headers["Cache-Control"] = "no-store"  # health data never sits in a cache
         return response
 
 
@@ -91,9 +104,11 @@ def _client(request: Request) -> str:
 
     ``X-Forwarded-For`` is ignored: anyone can send it, so trusting it would let one caller
     dodge the limit by inventing a new address per request. Vercel sets its own header
-    at the edge and overwrites any copy the client sends; elsewhere the socket peer is used.
+    at the edge and overwrites any copy the client sends, so it is trusted only on Vercel;
+    elsewhere the socket peer is used.
     """
+    on_vercel = os.environ.get("VERCEL") == "1"
     trusted = request.headers.get(TRUSTED_IP_HEADER, "").split(",")[0].strip()
-    if trusted:
+    if on_vercel and trusted:
         return trusted
     return request.client.host if request.client else "unknown"

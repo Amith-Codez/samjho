@@ -9,8 +9,24 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
+from app.core import i18n
+from app.models import Lang
+
 DATA = Path(__file__).resolve().parents[1] / "data" / "glossary.json"
 MATCH_CUTOFF = 0.88
+QUALIFIERS = {
+    "non",
+    "indirect",
+    "direct",
+    "free",
+    "total",
+    "ionised",
+    "ionized",
+    "fasting",
+    "random",
+    "pp",
+    "post",
+}
 
 
 @dataclass(frozen=True)
@@ -75,15 +91,17 @@ def lookup(name: str) -> Entry | None:
     if bracket and normalise(bracket.group(1)) in aliases:
         return all_entries[aliases[normalise(bracket.group(1))]]
     close = difflib.get_close_matches(key, aliases.keys(), n=1, cutoff=MATCH_CUTOFF)
-    return all_entries[aliases[close[0]]] if close else None
+    if not close or _qualifiers(close[0]) != _qualifiers(key):
+        return None  # "Non-HDL" is not "HDL"; "Free T4" is not "T4"
+    return all_entries[aliases[close[0]]]
 
 
-def unit_note(entry: Entry | None, unit: str) -> str:
+def _qualifiers(name: str) -> set[str]:
+    return set(re.split(r"[\s/-]+", name)) & QUALIFIERS
+
+
+def unit_note(entry: Entry | None, unit: str, lang: Lang = Lang.EN) -> str:
     """A gentle note when a unit is not one this test is usually reported in."""
     if entry is None or not unit.strip() or unit_key(unit) in entry.units:
         return ""
-    usual = entry.units[0]
-    return (
-        f"This test is usually reported in {usual}, not {unit}. Different units give "
-        "different numbers, so compare it only with the range printed beside it."
-    )
+    return i18n.t(lang, "unit_note", usual=entry.units[0], unit=unit)

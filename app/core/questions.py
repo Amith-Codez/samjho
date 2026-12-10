@@ -2,36 +2,26 @@
 
 from __future__ import annotations
 
-from app.models import AnalysedRow, Status
+from app.core import i18n
+from app.models import AnalysedRow, Lang, Status
 
 MAX_QUESTIONS = 8
-_SIDE = {Status.ABOVE: "above", Status.BELOW: "below", Status.DIFFERENT: "different from"}
-GENERAL = (
-    "Which of these results matter most for me, and why?",
-    "Could my medicines, food, exercise or a recent illness have affected any of these results?",
-    "Do any of these results need a repeat test or a follow-up, and when?",
-    "Is there anything in this report you would like to watch over time?",
-)
+_KEY = {Status.ABOVE: "q_above", Status.BELOW: "q_below", Status.DIFFERENT: "q_different"}
+GENERAL_KEYS = ("q_general_1", "q_general_2", "q_general_3", "q_general_4")
 
 
-def _about(row: AnalysedRow) -> str:
-    unit = f" {row.unit}" if row.unit else ""
+def _about(row: AnalysedRow, lang: Lang) -> str:
+    value = f"{row.value} {row.unit}".strip()
     if row.critical:
-        return (
-            f"My report marks {row.plain_name} ({row.value}{unit}) as critical. "
-            "What should I do next, and how soon?"
-        )
-    side = _SIDE[row.status]
+        return i18n.t(lang, "q_critical", name=row.plain_name, value=value)
     printed = f" ({row.range_text})" if row.range_text else ""
-    return (
-        f"My {row.plain_name} is {row.value}{unit}, {side} the range printed on my report"
-        f"{printed}. What could this mean for me?"
-    )
+    return i18n.t(lang, _KEY[row.status], name=row.plain_name, value=value, printed=printed)
 
 
-def questions_for(rows: list[AnalysedRow]) -> list[str]:
+def questions_for(rows: list[AnalysedRow], lang: Lang = Lang.EN) -> list[str]:
     """One question per flagged value (critical ones first), then general questions."""
-    flagged = [r for r in rows if r.critical or r.status in _SIDE]
+    flagged = [r for r in rows if r.critical or r.status in _KEY]
     flagged.sort(key=lambda r: not r.critical)
-    specific = [_about(r) for r in flagged[: MAX_QUESTIONS - 2]]
-    return [*specific, *GENERAL][:MAX_QUESTIONS]
+    specific = [_about(r, lang) for r in flagged[: MAX_QUESTIONS - 2]]
+    general = [i18n.t(lang, key) for key in GENERAL_KEYS]
+    return [*specific, *general][:MAX_QUESTIONS]
