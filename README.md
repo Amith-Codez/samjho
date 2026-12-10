@@ -68,7 +68,7 @@ flowchart LR
 | JS unit tests (node:test) | 6 passed |
 | Types | mypy `--strict` clean; tsc `checkJs` strict clean |
 | Lint | ruff (incl. security `S`, complexity ≤ 8), ESLint (≤ 200 lines/file, ≤ 30 lines/function, complexity ≤ 8, no `innerHTML`) |
-| Supply chain | pip-audit and npm audit: 0 known vulnerabilities; CodeQL on every push; pinned versions; grouped Dependabot updates |
+| Supply chain | pip-audit and npm audit: 0 known vulnerabilities; CodeQL on every push; pinned versions |
 
 ## Evaluation map
 

@@ -30,7 +30,7 @@ Samjho handles health data, so the design starts from **store nothing**.
 
 ## Secrets and supply chain
 - API keys come only from environment variables; `/api/health` reports provider names, never keys. `.env` is git-ignored.
-- Pinned dependencies (tooling included); pip-audit, npm audit and CodeQL run in CI; Dependabot opens one grouped weekly update PR per ecosystem (pip, npm, GitHub Actions). pypdf, which parses untrusted files, is kept on its latest release.
+- Pinned dependencies (tooling included); pip-audit, npm audit and CodeQL run in CI; pypdf, which parses untrusted files, is kept on its latest release.
 
 ## Reporting
 Please open a private security advisory on GitHub.
