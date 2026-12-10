@@ -1,0 +1,38 @@
+/* Design tokens: "Clinical Calm". Teal for trust, amber (not red) for "outside the range",
+   so results inform without alarming. Red is reserved for values the lab itself marks critical. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#F6F5F1, #0E1215);
+  --surface: light-dark(#FFFFFF, #151A1E);
+  --surface-2: light-dark(#F1EFE9, #1B2126);
+  --ink: light-dark(#14181D, #ECEFF1);
+  --ink-2: light-dark(#454B53, #B9C0C6);
+  --ink-3: light-dark(#5F656D, #8E979F);
+  --on-ink: light-dark(#FFFFFF, #0E1215);
+  --line: light-dark(#E2DFD7, #262D33);
+  --line-strong: light-dark(#CFCBC1, #36404A);
+  --brand: light-dark(#0B5F66, #5CC6CB);
+  --brand-ink: light-dark(#084A50, #8ADCE0);
+  --brand-soft: light-dark(#E2F0EF, #10302F);
+  --ok: light-dark(#0D7558, #4FD1A5);
+  --ok-soft: light-dark(#E3F3EC, #0F2C24);
+  --watch: light-dark(#9A5205, #F5B556);
+  --watch-soft: light-dark(#FBEFDD, #33250F);
+  --watch-band: light-dark(#F3D9B4, #5A4220);
+  --crit: light-dark(#B42318, #FF8F85);
+  --crit-soft: light-dark(#FDEBE9, #3A1714);
+  --none: light-dark(#5F656D, #8E979F);
+  --none-soft: light-dark(#EEEDE8, #1F252A);
+  --band: light-dark(#CBE7DD, #1E4A3D);
+  --sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Noto Sans", sans-serif;
+  --display: "Inter Tight", var(--sans);
+  --serif: "Instrument Serif", Georgia, serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --r-sm: 10px; --r-md: 14px; --r-lg: 20px;
+  --shadow: 0 1px 2px light-dark(rgb(20 24 29 / 4%), rgb(0 0 0 / 30%)), 0 12px 32px -18px light-dark(rgb(20 24 29 / 18%), rgb(0 0 0 / 60%));
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --max: 1120px;
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+:root[data-size="large"] { font-size: 112.5%; }

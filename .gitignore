@@ -1,0 +1,17 @@
+.venv
+node_modules
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.env
+.env.*
+!.env.example
+.vercel
+.DS_Store
+test-results/
+playwright-report/
+.env*
