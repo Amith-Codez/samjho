@@ -1,6 +1,6 @@
 fastapi==0.166.0
 pydantic==2.14.4
 google-genai==1.75.0
-uvicorn==0.32.1
+uvicorn==0.55.0
 httpx==0.29.0
 pypdf==6.4.1
