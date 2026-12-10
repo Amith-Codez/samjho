@@ -1,0 +1,9 @@
+# Upload only what the running app needs: everything is ignored, then the runtime is allowed back.
+/*
+!/api
+!/app
+!/prompts
+!/public
+!/requirements.txt
+!/vercel.json
+**/__pycache__
