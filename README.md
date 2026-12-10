@@ -35,6 +35,23 @@ Upload a PDF or photo, paste the text, or type the values. You **check every val
 | Optional: export to share | Print or save as PDF (print stylesheet), Copy summary, native Share. |
 | **SAFETY**: must not diagnose, prescribe, recommend treatment or tell a user to ignore a result | The **Safety Guard** (`app/core/safety.py`): 9 sentence rules + 1 result rule, run on every AI sentence. It never names a condition, never says what a high or low value means, and names no medicine, food, supplement or remedy. It never dismisses or alarms, never predicts, and refuses any sentence its rules can't read. Violating sentences are removed and counted, and the count is shown to the user. **27 sentences written by a hostile reviewer are in the test suite; every one is removed.** Test names are vetted before reaching the AI, so an instruction hidden in a "test name" is never sent. If the lab itself flags a value critical, Samjho quotes it and says "contact your doctor promptly". |
 
+## How it works
+
+```mermaid
+flowchart LR
+  A["PDF, photo, pasted text<br/>or typed values"] --> B{"Has a text layer?"}
+  B -- "yes" --> C["Code parser<br/>textparse.py"]
+  B -- "photo or scan" --> D["Gemini vision<br/>copies rows only"]
+  C --> E["You check and edit<br/>every value"]
+  D --> E
+  E --> F["Range engine, ranges.py<br/>arithmetic on the printed range"]
+  F --> G["Glossary: 49 tests<br/>fixed English, Hindi, Telugu"]
+  F --> H["Unknown test names, vetted<br/>AI explains by name only"]
+  H --> I["Safety Guard<br/>9 rules, removes and counts"]
+  G --> J["Summary, table, cards,<br/>questions for your doctor"]
+  I --> J
+```
+
 ## Why it's built this way
 
 - **Code decides every status.** An LLM must never be the thing that says "your sugar is high". Statuses come from arithmetic on the report's own range, tested with Hypothesis property tests.
@@ -46,12 +63,23 @@ Upload a PDF or photo, paste the text, or type the values. You **check every val
 
 | Gate | Result |
 |---|---|
-| Python tests (pytest + Hypothesis) | **188 passed**, **98.3% branch coverage** (gate 95%), including 27 hostile sentences, 17 real Indian report lines and 6 personal-detail lines |
+| Python tests (pytest + Hypothesis) | **188 passed**, **98.3% branch coverage** (gate 95%), including 27 hostile sentences, 18 real Indian report lines and 6 personal-detail lines |
 | Browser tests (Playwright + axe-core WCAG 2.2 AA) | **12 passed, 0 violations**: light, dark, Hindi, 360 px phone, 320 px + forced colours |
 | JS unit tests (node:test) | 6 passed |
 | Types | mypy `--strict` clean; tsc `checkJs` strict clean |
 | Lint | ruff (incl. security `S`, complexity ≤ 8), ESLint (≤ 200 lines/file, ≤ 30 lines/function, complexity ≤ 8, no `innerHTML`) |
-| Supply chain | pip-audit, npm audit, CodeQL on every push |
+| Supply chain | pip-audit and npm audit: 0 known vulnerabilities; CodeQL on every push; pinned versions; grouped Dependabot updates |
+
+## Evaluation map
+
+| Criterion | Read | Key files |
+|---|---|---|
+| Problem alignment | [PROBLEM_ALIGNMENT.md](PROBLEM_ALIGNMENT.md), [the brief, clause by clause](#the-brief-clause-by-clause) | `app/core/ranges.py`, `app/core/questions.py`, `app/data/glossary.json` |
+| Security | [SECURITY.md](SECURITY.md), [PROMPTS.md](PROMPTS.md) | `app/core/safety.py`, `app/security/middleware.py`, `app/core/files.py`, `app/models.py` |
+| Code quality | [CODE_QUALITY.md](CODE_QUALITY.md), [DESIGN.md](DESIGN.md) | `pyproject.toml`, `eslint.config.js`, `app/core/service.py`, `app/llm/client.py` |
+| Testing | [TESTING.md](TESTING.md) | `tests/`, `tests/e2e/app.spec.js`, `.github/workflows/ci.yml` |
+| Accessibility | [ACCESSIBILITY.md](ACCESSIBILITY.md) | `public/index.html`, `public/css/tokens.css`, `public/js/tabs.js`, `public/js/speech.js` |
+| Efficiency | [EFFICIENCY.md](EFFICIENCY.md) | `app/core/service.py` (LRU cache, `asyncio.to_thread`), `app/llm/client.py` (circuit breaker), `vercel.json` |
 
 ## Run it
 
@@ -76,6 +104,6 @@ app/data/i18n/         frozen Hindi and Telugu text (scripts/translate.py, check
 public/                the app (vanilla ES modules, CSP-safe DOM helpers)
 ```
 
-More detail: [SECURITY](SECURITY.md) · [TESTING](TESTING.md) · [ACCESSIBILITY](ACCESSIBILITY.md) · [DESIGN](DESIGN.md) · [CODE_QUALITY](CODE_QUALITY.md) · [EFFICIENCY](EFFICIENCY.md) · [PROMPTS](PROMPTS.md)
+More detail: [PROBLEM_ALIGNMENT](PROBLEM_ALIGNMENT.md) · [SECURITY](SECURITY.md) · [TESTING](TESTING.md) · [ACCESSIBILITY](ACCESSIBILITY.md) · [DESIGN](DESIGN.md) · [CODE_QUALITY](CODE_QUALITY.md) · [EFFICIENCY](EFFICIENCY.md) · [PROMPTS](PROMPTS.md)
 
 *Samjho is an educational tool, not a medical device. It does not diagnose, prescribe or recommend treatment.*

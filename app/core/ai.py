@@ -1,4 +1,4 @@
-"""What the AI is allowed to do: read a report, explain unknown tests, translate. Nothing else.
+"""What the AI is allowed to do: read a report and explain unknown tests by name. Nothing else.
 
 Every answer is schema-validated; rows that don't validate are dropped, and every sentence the
 AI writes for a user passes the Safety Guard before it is shown.

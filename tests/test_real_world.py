@@ -1,4 +1,4 @@
-"""Every finding from the hostile review, pinned so it can't come back."""
+"""Real report lines, real deployment conditions and the frozen translations."""
 
 from __future__ import annotations
 
