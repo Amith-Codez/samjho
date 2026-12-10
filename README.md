@@ -17,6 +17,14 @@ Upload a PDF or photo, paste the text, or type the values. You **check every val
 
 ---
 
+**Contents:** [Chosen vertical](#chosen-vertical) · [The brief, clause by clause](#the-brief-clause-by-clause) · [How it works](#how-it-works) · [Approach and logic](#approach-and-logic) · [Assumptions](#assumptions) · [Verification](#verification-reproduce-with-make-check) · [Evaluation map](#evaluation-map) · [Run it](#run-it)
+
+## Chosen vertical
+
+**Medical report explainer.** Medical reports are full of abbreviations, technical terms, units and reference ranges that patients find hard to read. Many people leave appointments unsure what a result means or what to ask their doctor.
+
+**Persona:** an adult in India holding their own (or a parent's) lab report, a PDF on WhatsApp or a printed page, before the doctor's appointment. They are often more at home in Hindi or Telugu than in English. **The context Samjho decides from:** the range printed on *that* report, the lab's own H/L and critical flags, the units, the reader's language, and an earlier report if one is given. Full mapping: [PROBLEM_ALIGNMENT.md](PROBLEM_ALIGNMENT.md).
+
 ## The brief, clause by clause
 
 | The challenge asks for | Where Samjho does it |
@@ -52,12 +60,21 @@ flowchart LR
   I --> J
 ```
 
-## Why it's built this way
+## Approach and logic
 
+- **Decisions follow the report's own context.** The status comes from the range printed on this report. A lab's H/L flag beats a boundary value. A lab-marked critical value switches the advice to "contact your doctor promptly". Two reports are compared only when the test and the unit match. The reader's language picks a fixed catalogue.
 - **Code decides every status.** An LLM must never be the thing that says "your sugar is high". Statuses come from arithmetic on the report's own range, tested with Hypothesis property tests.
 - **AI is kept on a short leash.** At runtime it does exactly two jobs: copy rows from a photo (or text our code can't read), and explain tests the glossary doesn't know, from their names alone. Every answer is schema-validated, and every sentence passes the Safety Guard. Translation happened once, at build time, into files a person can review.
 - **Works with no AI at all.** With no keys, typed, pasted and text-PDF reports still get statuses, explanations, questions and comparisons ("Code-only mode"). The browser tests run this way.
 - **Calm by design.** Outside-range values are amber, not red; red is reserved for values the lab itself marks critical. We never say "normal" or "healthy", only "within the range printed on your report".
+
+## Assumptions
+
+- Reports follow the common layout: one test per line with value, unit and printed range. Lines that don't fit are listed so the user can add them by hand, never silently dropped.
+- The range printed on the report is the right one for this person, since labs print age- and sex-specific ranges. Samjho never substitutes its own.
+- Text PDFs, pasted text and typed values need no AI. Photos and scans need a Gemini key; with no keys Samjho runs in code-only mode.
+- One report, one request, in memory: nothing is stored.
+- Samjho is educational, not a medical device. A doctor interprets the results.
 
 ## Verification (reproduce with `make check`)
 
